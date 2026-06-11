@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新加坡摆摊 · 线上转型计划</title>
+<style>
+/* === RESET === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+
+/* === DECK === */
+.slide-deck{width:100vw;height:100vh;position:relative;overflow:hidden;background:linear-gradient(135deg,#fef9ef 0%,#fff5e6 30%,#ffe8f0 70%,#e8f8f5 100%)}
+
+/* === SLIDE === */
+.slide{
+  position:absolute;top:0;left:0;width:100%;height:100%;display:none;
+  flex-direction:column;justify-content:center;align-items:center;
+  padding:4vh 5vw;overflow-y:auto;
+}
+.slide.active{display:flex;z-index:2}
+
+h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:#e8536e;margin-bottom:.3em;letter-spacing:.04em;text-shadow:2px 2px 0 #fce4ec}
+h2{font-size:clamp(1.4rem,3.5vw,2.5rem);font-weight:700;color:#c44a6a;margin-bottom:.6em;text-align:center}
+h2::after{content:'';display:block;margin:.3em auto 0;width:70%;height:3px;background:linear-gradient(90deg,#f7a8b8,#fdd9b5,#b8e6d0);border-radius:2px}
+h3{font-size:clamp(1rem,2vw,1.4rem);font-weight:500;color:#8b5a6b;margin-bottom:.6em}
+p,li{font-size:clamp(.9rem,1.8vw,1.2rem);line-height:1.7;color:#5a4a4e}
+
+/* === CARD GRID === */
+.card-grid{display:grid;gap:1rem;width:100%;max-width:960px}
+.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.c3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.c4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{
+  background:rgba(255,255,255,0.78);backdrop-filter:blur(4px);
+  border-radius:18px;padding:1.2rem 1rem;
+  border:2px solid rgba(255,182,193,0.3);box-shadow:0 3px 12px rgba(232,83,110,0.08);
+}
+.card .emoji{font-size:1.8rem;display:block;margin-bottom:.3rem}
+.card h4{font-size:1rem;font-weight:700;color:#e8536e;margin-bottom:.3rem}
+.card p,.card li{font-size:.88rem;color:#7a6a6e;line-height:1.6}
+.card ul{list-style:none;padding-left:0}
+.card ul li::before{content:'✦ ';color:#f7a8b8}
+
+/* === TIMELINE === */
+.timeline{position:relative;padding-left:1.8rem;max-width:700px;width:100%}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#f7a8b8,#b8e6d0,#fdd9b5);border-radius:2px}
+.tl-item{position:relative;margin-bottom:1rem;padding-left:.3rem}
+.tl-item::before{content:'';position:absolute;left:-1.5rem;top:.45rem;width:12px;height:12px;border-radius:50%;background:#f7a8b8;border:2px solid #fff;box-shadow:0 0 0 2px #f7a8b8}
+.tl-label{font-weight:700;color:#e8536e;font-size:.85rem}
+.tl-desc{font-size:.9rem;color:#6a5a5e}
+
+/* === TABLE === */
+.tw{width:100%;max-width:960px;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:clamp(.75rem,1.3vw,.9rem)}
+th{background:linear-gradient(135deg,#fce4ec,#ffe0e0);color:#c44a6a;font-weight:700;padding:.5rem .7rem;text-align:center}
+td{background:rgba(255,255,255,0.5);padding:.4rem .7rem;color:#5a4a4e;border-bottom:1px solid #fce4ec;text-align:center}
+tr:first-child th:first-child{border-radius:10px 0 0 0}
+tr:first-child th:last-child{border-radius:0 10px 0 0}
+tr:last-child td:first-child{border-radius:0 0 0 10px}
+tr:last-child td:last-child{border-radius:0 0 10px 0}
+.highlight{background:#fff5f0}
+
+/* === COVER === */
+.cover{text-align:center;width:100%}
+.cover .big-emoji{font-size:clamp(3rem,10vw,5rem);margin-bottom:.5rem}
+.cover .subtitle{font-size:clamp(1rem,2.2vw,1.4rem);color:#b88a8e;margin-top:.5rem}
+.cover .date-tag{display:inline-block;background:linear-gradient(135deg,#f7a8b8,#fdd9b5);color:#fff;padding:.3rem 1.2rem;border-radius:20px;font-size:.9rem;margin-top:1rem}
+
+/* === NAV === */
+.nav{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+  display:flex;gap:.6rem;align-items:center;z-index:999;
+  background:rgba(255,255,255,0.88);backdrop-filter:blur(8px);
+  padding:.5rem 1.2rem;border-radius:30px;
+  box-shadow:0 2px 15px rgba(0,0,0,0.1);border:1px solid rgba(255,182,193,0.3)
+}
+.nav button{
+  background:#f7a8b8;border:none;color:#fff;width:32px;height:32px;
+  border-radius:50%;font-size:1rem;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav button:hover{background:#e8536e;transform:scale(1.1)}
+.nav .page-num{font-size:.85rem;color:#8b5a6b;font-weight:500;min-width:55px;text-align:center}
+
+/* === UTILITY === */
+.fc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:80vh}
+.mt-1{margin-top:.8rem}
+.mb-1{margin-bottom:.8rem}
+.tc{text-align:center}
+</style>
+</head>
+<body>
+
+<div class="slide-deck" id="deck">
+
+<!-- 1: COVER -->
+<div class="slide active">
+  <div class="fc">
+    <div style="font-size:clamp(3rem,10vw,5rem);margin-bottom:.5rem">🛍️🌴</div>
+    <h1>新加坡摆摊 · 线上转型计划</h1>
+    <p class="cover subtitle">给全家人的轻快指南 ✨</p>
+    <div class="date-tag">2026年6月 · 5倍定价（10元→10新币）</div>
+    <div style="margin-top:1.5rem;font-size:1rem;color:#b88a8e">🧑‍🤝‍🧑 有爱的一家 · 🇸🇬 新加坡 · 💪 一起加油</div>
+  </div>
+</div>
+
+<!-- 2: 我们在做什么 -->
+<div class="slide">
+  <h2>🌈 我们在做什么</h2>
+  <div class="card-grid c2" style="margin-top:.5rem">
+    <div class="card">
+      <span class="emoji">🏪</span>
+      <h4>线下摊位继续干</h4>
+      <p>爸妈管理摊位，月销 $20,000</p>
+      <ul><li>内衣底裤（主营）</li><li>袜类 + 衬衣外套</li><li>广州源头进货 → 海运</li></ul>
+    </div>
+    <div class="card">
+      <span class="emoji">📱</span>
+      <h4>线上要搞起来</h4>
+      <p>TikTok直播 + 短视频带货</p>
+      <ul><li>从零开始，全新赛道</li><li>目标：线上月销 $5-10K</li><li>线上线下一起发力 💪</li></ul>
+    </div>
+  </div>
+  <p style="margin-top:.8rem;font-size:1rem;color:#e8536e;font-weight:600;text-align:center">🎯 总目标：月销 $25,000 - $30,000</p>
+</div>
+
+<!-- 3: 我们一家人 -->
+<div class="slide">
+  <h2>👨‍👩‍👧‍👦 我们一家人，各司其职</h2>
+  <div class="card-grid c2" style="margin-top:.5rem">
+    <div class="card"><span class="emoji">👨‍👩‍👧</span><h4>爸妈 · 摊位移轴心</h4><p>06:00出门 → 搭架摆货 → 营业 → 收摊<br>15:00到家补觉，辛苦啦！</p></div>
+    <div class="card"><span class="emoji">🧑‍💼</span><h4>你 · 总指挥</h4><p>广州订货 + 海运安排 + 数据监控<br>定方向、做决策 🧠</p></div>
+    <div class="card"><span class="emoji">💬</span><h4>家人A · 线上运营</h4><p>白天回消息，晚上支援直播<br>社群里带气氛 🎤</p></div>
+    <div class="card"><span class="emoji">📦</span><h4>家人B · 打包发货</h4><p>J&T上门揽收，每日一发<br>打包贴单一气呵成 📮</p></div>
+  </div>
+  <p style="margin-top:.5rem;font-size:.9rem;color:#b88a8e;text-align:center">🎤 外聘主播每周3场直播（时薪$15-25）</p>
+</div>
+
+<!-- 4: 爸妈的一天 -->
+<div class="slide">
+  <h2>⏰ 爸妈的一天</h2>
+  <div class="timeline" style="margin-top:.3rem">
+    <div class="tl-item"><div class="tl-label">🌅 06:00</div><div class="tl-desc">出门坐车前往摊位</div></div>
+    <div class="tl-item"><div class="tl-label">🛠️ 07:00-08:00</div><div class="tl-desc">搭架子、摆货，准备开摊</div></div>
+    <div class="tl-item"><div class="tl-label">💼 07:00-14:00</div><div class="tl-desc">营业时间，忙忙碌碌</div></div>
+    <div class="tl-item"><div class="tl-label">📦 13:00-14:00</div><div class="tl-desc">收摊打包</div></div>
+    <div class="tl-item"><div class="tl-label">🏠 15:00-16:00</div><div class="tl-desc">到家补觉休息 🛌</div></div>
+  </div>
+  <p style="margin-top:.8rem;color:#b88a8e;font-size:.9rem;text-align:center">🙏 爸妈辛苦了，线上部分我们来分担！</p>
+</div>
+
+<!-- 5: 平台三步走 -->
+<div class="slide">
+  <h2>📱 线上平台三步走</h2>
+  <div class="card-grid c3" style="margin-top:.5rem">
+    <div class="card" style="border-color:#f7a8b8"><span class="emoji">🚀</span><h4>Phase 1（第1-4周）</h4><p><strong>TikTok</strong> ⭐⭐⭐⭐⭐</p><p><strong>Carousell</strong> ⭐⭐⭐</p><p style="font-size:.8rem;color:#b88a8e">流量免费，冷启动中低难度</p></div>
+    <div class="card" style="border-color:#b8e6d0"><span class="emoji">📈</span><h4>Phase 2（第5-12周）</h4><p><strong>TikTok为主</strong></p><p>Carousell为辅</p><p style="font-size:.8rem;color:#b88a8e">稳定运营，目标$3-5K/月</p></div>
+    <div class="card" style="border-color:#fdd9b5"><span class="emoji">🌟</span><h4>Phase 3（3个月后）</h4><p><strong>Shopee</strong> ⭐⭐⭐⭐</p><p>视情况开启</p><p style="font-size:.8rem;color:#b88a8e">佣金+广告，渠道多元化</p></div>
+  </div>
+  <p style="margin-top:.6rem;color:#5a4a4e;font-size:.9rem;text-align:center">💡 先用TikTok免费流量 + Carousell低门槛，跑稳了再开Shopee！</p>
+</div>
+
+<!-- 6: 私域引流 -->
+<div class="slide">
+  <h2>🎯 私域运营 · 加群就减钱</h2>
+  <div style="text-align:center;font-size:2.5rem;margin-bottom:.3rem">📱➡️💬</div>
+  <div class="card-grid c3" style="margin-top:.3rem">
+    <div class="card"><span class="emoji">📋</span><h4>方案一 · 前期拉群</h4><p>二维码立牌贴摊上</p><p style="font-weight:700;color:#e8536e">"加群这单减$1"</p><p style="font-size:.8rem">扫码→当面确认→直接减</p></div>
+    <div class="card"><span class="emoji">🔑</span><h4>方案二 · 群内暗号</h4><p>每周发暗号</p><p style="font-size:.8rem">说出暗号享优惠价，群活跃度up 📈</p></div>
+    <div class="card"><span class="emoji">📝</span><h4>方案三 · 记名表格</h4><p>纸笔记录昵称尾号</p><p style="font-size:.8rem">群满200人后再启用，精确控制</p></div>
+  </div>
+  <p style="margin-top:.6rem;color:#b88a8e;font-size:.85rem;text-align:center">✨ 先拉群 → 暗号活跃 → 满200人再记名</p>
+</div>
+
+<!-- 7: 每周活动 -->
+<div class="slide">
+  <h2>📅 一周活动安排</h2>
+  <div class="tw" style="margin-top:.3rem">
+    <table>
+      <tr><th>🗓️ 日期</th><th>🎪 活动</th><th>🎯 目的</th></tr>
+      <tr><td>周一</td><td>新品预告</td><td>激发兴趣 🔥</td></tr>
+      <tr><td>周二</td><td>群友投票选款</td><td>提高参与 🗳️</td></tr>
+      <tr style="background:#fef0f2"><td>周三</td><td>直播预告+暗号</td><td>提前通知 📢</td></tr>
+      <tr style="background:#fef0f2"><td>周四</td><td>🎬 直播日 · 发链接</td><td>引流 🛒</td></tr>
+      <tr><td>周五</td><td>群友特价</td><td>促线下消费 💰</td></tr>
+      <tr><td>周末</td><td>穿搭互动</td><td>保持活跃 💃</td></tr>
+      <tr><td>不定期</td><td>清仓通知</td><td>去库存 📦</td></tr>
+    </table>
+  </div>
+  <p style="margin-top:.6rem;text-align:center;font-size:.95rem">🎬 <strong>直播时间</strong> · 周三晚8-10pm · 周五晚8-10pm · 周六/日 3-5pm</p>
+</div>
+
+<!-- 8: 直播流程 -->
+<div class="slide">
+  <h2>🎥 90分钟直播流程</h2>
+  <div style="text-align:center;font-size:2rem;margin-bottom:.3rem">⏱️</div>
+  <div class="card-grid c2" style="margin-top:.3rem">
+    <div class="card"><h4>🔥 暖场（0-10min）</h4><p>打招呼、抽奖预告、热气氛</p></div>
+    <div class="card"><h4>⭐ 主力款（10-30min）</h4><p>主推爆款，详细展示布料质感</p></div>
+    <div class="card"><h4>🎁 抽奖（30-35min）</h4><p>互动抽奖，留住观众</p></div>
+    <div class="card"><h4>👙 内衣专场（35-60min）</h4><p>主营品类重点推</p></div>
+    <div class="card"><h4>🏷️ 清仓（60-80min）</h4><p>特价清货，促进下单</p></div>
+    <div class="card"><h4>🎬 总结（80-90min）</h4><p>感谢观众、预告下次直播</p></div>
+  </div>
+  <p style="margin-top:.4rem;text-align:center;font-size:.85rem;color:#b88a8e">🎵 每天发短视频 5-8条/周</p>
+</div>
+
+<!-- 9: 设备清单 -->
+<div class="slide">
+  <h2>📦 我们需要这些设备</h2>
+  <div class="card-grid c4" style="margin-top:.3rem">
+    <div class="card"><h4>💡 环形灯</h4><p>$50-80</p></div>
+    <div class="card"><h4>🎤 领夹麦</h4><p>$30-50</p></div>
+    <div class="card"><h4>💡 补光灯x2</h4><p>$80-120</p></div>
+    <div class="card"><h4>📱 副屏平板</h4><p>$200-300</p></div>
+    <div class="card"><h4>🏷️ 标签打印机</h4><p>$100-120</p></div>
+    <div class="card"><h4>⚖️ 电子秤</h4><p>$20-30</p></div>
+    <div class="card"><h4>🎨 背景布x2</h4><p>$20-30</p></div>
+    <div class="card"><h4>👗 模特架</h4><p>$30-50</p></div>
+    <div class="card"><h4>🎬 稳定器</h4><p>$100-150</p></div>
+    <div class="card"><h4>📮 快递袋耗材</h4><p>$50-100</p></div>
+    <div class="card"><h4>🗄️ 置物架x2</h4><p>$60-80</p></div>
+    <div class="card"><h4>📋 收纳箱x8-10</h4><p>$3-5/个</p></div>
+  </div>
+  <p style="margin-top:.4rem;text-align:center;font-size:1rem;color:#e8536e;font-weight:700">💰 设备合计约 $1,335 · 手机就用现有的！</p>
+</div>
+
+<!-- 10: 财务 -->
+<div class="slide">
+  <h2>💰 一起看看钱的事</h2>
+  <div class="card-grid c2" style="margin-top:.3rem">
+    <div class="card"><h4>💸 一次性投入 = $1,335</h4><ul><li>ACRA注册 $65</li><li>直播设备 $900</li><li>仓储改造 $250</li><li>包装物料 $80</li><li>模特架 $40</li></ul></div>
+    <div class="card"><h4>📊 每月运营成本 ≈ $1,640-1,880</h4><ul><li>主播薪酬 $720-960</li><li>物流费 $750（约300单）</li><li>TikTok佣金 $90（约3%）</li><li>包装耗材 $80</li></ul></div>
+  </div>
+  <div class="tw" style="margin-top:.6rem">
+    <table>
+      <tr><th>📈 收入预期</th><th>💰 线上月销</th><th>💬 说明</th></tr>
+      <tr><td>第1个月</td><td class="highlight">$1,000 - $2,000</td><td>打平或微亏</td></tr>
+      <tr><td>第2个月</td><td class="highlight">$2,000 - $4,000</td><td>开始盈利 🎉</td></tr>
+      <tr><td>第3个月</td><td class="highlight">$3,000 - $6,000</td><td>稳步增长</td></tr>
+      <tr><td>第4-6个月</td><td class="highlight">$5,000 - $10,000</td><td>线上+线下$25K-30K</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 11: 物流 -->
+<div class="slide">
+  <h2>🚚 物流怎么发</h2>
+  <div class="card-grid c2" style="margin-top:.5rem">
+    <div class="card"><h4>📮 快递渠道</h4><ul><li><strong>J&T Express</strong> $2-3/单 — TikTok首选</li><li><strong>SingPost SmartPac</strong> $2.40/封 — 适合袜子内衣</li><li><strong>Ninja Van</strong> $3-5/单 — 可上门揽收</li><li><strong>Qxpress</strong> $2-4/单 — 备选</li></ul></div>
+    <div class="card"><h4>📋 物流规则</h4><ul><li>满 $15 免邮</li><li>不满收 $2 运费</li><li>当日 3pm 前订单当天发</li><li>广州海运混入线上SKU</li><li>多备 10-20% 安全库存</li></ul></div>
+  </div>
+  <p style="margin-top:.6rem;text-align:center;color:#5a4a4e;font-size:.9rem">⚡ 缺货用空运小包救急（3-5天到，贵$1-2/件）</p>
+</div>
+
+<!-- 12: 品牌三步走 -->
+<div class="slide">
+  <h2>🏷️ 品牌计划</h2>
+  <div class="card-grid c3" style="margin-top:.5rem">
+    <div class="card" style="background:rgba(255,228,235,0.6)"><span class="emoji">🏷️</span><h4>第1-2个月</h4><p><strong>自贴标跑通</strong></p><p>淘宝空白吊牌 $30-50</p></div>
+    <div class="card" style="background:rgba(255,245,230,0.6)"><span class="emoji">✨</span><h4>第3个月起</h4><p><strong>定制吊牌</strong></p><p>3-5款爆款 MOQ 300件 $50-100</p></div>
+    <div class="card" style="background:rgba(232,248,245,0.6)"><span class="emoji">🎀</span><h4>半年后</h4><p><strong>定制包装</strong></p><p>月销$8K+后启动</p></div>
+  </div>
+  <p style="margin-top:.4rem;text-align:center;color:#e8536e;font-weight:500">💡 核心：线下卖无标货 → 品牌款优先线上 → 跑起来后同步换标</p>
+</div>
+
+<!-- 13: 24周路线图 -->
+<div class="slide">
+  <h2>🗺️ 24周路线图</h2>
+  <div class="timeline" style="margin-top:.3rem">
+    <div class="tl-item"><div class="tl-label">W1-2 🏁</div><div class="tl-desc">注册ACRA+采购货架+确认主播</div></div>
+    <div class="tl-item"><div class="tl-label">W2-3 📱</div><div class="tl-desc">申请TikTok+买设备+拍照上架</div></div>
+    <div class="tl-item"><div class="tl-label">W3 ✅</div><div class="tl-desc">审核通过+主播试播2场</div></div>
+    <div class="tl-item"><div class="tl-label">W4 🎬</div><div class="tl-desc">日更短视频+每周3场直播</div></div>
+    <div class="tl-item"><div class="tl-label">W5-6 📊</div><div class="tl-desc">数据优化+调整话术+首月复盘</div></div>
+    <div class="tl-item"><div class="tl-label">W7-8 🎯</div><div class="tl-desc">首月总结+目标$2-4K</div></div>
+    <div class="tl-item"><div class="tl-label">W9-12 🚀</div><div class="tl-desc">稳定运营+目标$3-5K/月</div></div>
+    <div class="tl-item"><div class="tl-label">W12-16 🌐</div><div class="tl-desc">Shopee上架+直播4-5场+群200人</div></div>
+    <div class="tl-item"><div class="tl-label">W16-20 🏷️</div><div class="tl-desc">定制吊牌+优化直播+复购体系</div></div>
+    <div class="tl-item"><div class="tl-label">W20-24 🏆</div><div class="tl-desc">稳定$5-10K/月+评估扩仓</div></div>
+  </div>
+</div>
+
+<!-- 14: 风险应对 -->
+<div class="slide">
+  <h2>🛡️ 风险早知道</h2>
+  <div class="card-grid c2" style="margin-top:.5rem">
+    <div class="card"><span class="emoji">🚫</span><h4>内衣限流</h4><p>短视频不发内衣，只在直播展示 → 内容合规</p></div>
+    <div class="card"><span class="emoji">🔄</span><h4>退货15-25%</h4><p>不影响二次销售的重新上架 → 正常范围别担心</p></div>
+    <div class="card"><span class="emoji">🎤</span><h4>主播离职</h4><p>培养家人备播 + 合同约定1月通知 → 有准备就不慌</p></div>
+    <div class="card"><span class="emoji">📦</span><h4>仓储不够</h4><p>租Self Storage $150-300/月 → 后期再考虑</p></div>
+    <div class="card"><span class="emoji">📉</span><h4>滞销积压</h4><p>10-20件试水，爆款再追 → 不压货不冒险</p></div>
+    <div class="card"><span class="emoji">⚔️</span><h4>线上线下冲突</h4><p>不同组合/价格，错位引流 → 统一规划就好</p></div>
+  </div>
+</div>
+
+<!-- 15: ENDING -->
+<div class="slide">
+  <div class="fc">
+    <div style="font-size:4rem;margin-bottom:.5rem">🌟</div>
+    <h1>一家人 · 一条心</h1>
+    <p class="cover subtitle" style="max-width:550px">线下摊位不丢，线上也搞起来。<br>爸妈安心摆摊，我们一起分担线上。<br>慢慢来，一步一步走，一定会越来越好！💕</p>
+    <div style="margin-top:1.2rem;font-size:2rem">🛍️ 💪 🌈 ✨ 🏆</div>
+    <p style="margin-top:.8rem;color:#b88a8e;font-size:1rem">2026年6月 · 一起加油！</p>
+  </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button onclick="prevSlide()">◀</button>
+  <span class="page-num" id="pageNum">1 / 15</span>
+  <button onclick="nextSlide()">▶</button>
+</div>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  current = ((n % total) + total) % total;
+  slides[current].classList.add('active');
+  document.getElementById('pageNum').textContent = (current + 1) + ' / ' + total;
+}
+
+function nextSlide() { goTo(current + 1); }
+function prevSlide() { goTo(current - 1); }
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault(); nextSlide();
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault(); prevSlide();
+  }
+});
+
+let tx = 0;
+document.addEventListener('touchstart', function(e) { tx = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', function(e) {
+  var diff = tx - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+});
+</script>
+</body>
+</html>
